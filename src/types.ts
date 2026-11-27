@@ -1,4 +1,4 @@
-export type ThemeName = 'pixel' | 'flat' | 'anime' | 'glass' | 'sweet' | 'meow' | 'lumina' | 'premium' | 'ran' | 'glassmorphism' | 'emerald' | 'lite' | 'luminaplus' | 'nezha'
+export type ThemeName = 'pixel' | 'flat' | 'anime' | 'glass' | 'sweet' | 'meow' | 'mono' | 'lumina' | 'premium' | 'ran' | 'glassmorphism' | 'emerald' | 'lite' | 'luminaplus' | 'nezha'
 
 export interface ProbeBackgroundAppearance {
   url: string
@@ -107,6 +107,8 @@ export interface ProbeServer {
   renewal_currency?: string
   provider_name?: string
   provider_url?: string
+  /** 服务商 logo（主控缓存地址，主控 v0.6.3 起）；主控没匹配到或关了展示时不下发 */
+  provider_logo?: string
   telecom_paid_peer?: boolean
   return_routes?: ProbeReturnRoute[]
 }
@@ -160,9 +162,11 @@ export interface ProbePayload {
 /** 主控 v0.6.2 起（开了「转发链全服务器延迟矩阵」）：本台到下一组某一台的实测延迟 */
 export interface ForwardChainUpstream {
   name: string
-  ms: number
+  /** 不通或还没有数据时为 null */
+  ms: number | null
   loss_pct?: number
-  healthy?: boolean
+  /** true 通、false 不通、null 还没有这条的数据 */
+  healthy?: boolean | null
 }
 
 export interface ForwardChainServerData {
@@ -175,6 +179,8 @@ export interface ForwardChainServerData {
   route?: string
   /** 主控 v0.6.2 起：本台到下一组每一台的逐对延迟；主控没开矩阵开关时没有 */
   ups?: ForwardChainUpstream[]
+  /** 主控 v0.6.4-beta.1 起：入口机连不上国内探测点、已从入口域名摘掉（入口 IP 多半被墙）。只有入口组成员会带 */
+  walled?: boolean
 }
 
 export interface ForwardChainGroupData {

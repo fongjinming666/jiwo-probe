@@ -8,9 +8,19 @@
   align-content: center;
   justify-items: center;
   padding: 0 0.25rem 0.4rem;
+  /* 给垫在地球下面的画布定位用 */
+  position: relative;
+}
+
+/* 轨道、连线、光点画在这张画布上（见 globe-canvas-motion.ts），位置和尺寸由 BlackGoldGlobe 照 SVG 量出来写在行内。
+   排在 SVG 前面、SVG 也设了定位，所以画布在地球下面 */
+.premium-probe-globe-motion {
+  position: absolute;
+  pointer-events: none;
 }
 
 .premium-probe-globe-stage svg {
+  position: relative;
   width: min(100%, 570px);
   height: auto;
   max-height: calc(100% - 1.1rem);
@@ -34,24 +44,21 @@
   font-size: 0.66rem;
 }
 
+/* 轨道、连线、光点这三组规则不直接画东西：SVG 里对应的元素是不显示的「样式探针」，BlackGoldGlobe 读它们的
+   计算样式（描边颜色、线宽、虚线、不透明度、填充、辉光）再画到画布上。线宽和虚线长度是屏幕上的 px，不随地球缩放；
+   光点的描边宽度和辉光是 SVG 单位。各主题照常用这些选择器覆盖颜色 */
 .premium-probe-orbits ellipse {
-  fill: none;
   stroke: rgba(216, 180, 106, 0.7);
   stroke-width: 1;
   stroke-dasharray: 7 8;
-  vector-effect: non-scaling-stroke;
-  animation: premium-probe-orbit 14s linear infinite;
 }
 
 .premium-probe-orbits ellipse:nth-child(2) {
   opacity: 0.7;
-  animation-direction: reverse;
-  animation-duration: 18s;
 }
 
 .premium-probe-orbits ellipse:nth-child(3) {
   opacity: 0.48;
-  animation-duration: 22s;
 }
 
 .premium-probe-globe-glow {
@@ -86,12 +93,8 @@
   svg.is-dragging
   [data-premium-probe-country].is-active,
 .premium-probe-globe-stage svg.is-dragging .premium-probe-globe-outline,
-.premium-probe-globe-stage svg.is-dragging .premium-probe-orbit-labels circle,
-.premium-probe-globe-stage
-  svg.is-dragging
-  .premium-probe-node-connections
-  circle {
-  /* 拖动时去掉滤镜:每帧给十几个光点算 drop-shadow 会明显掉帧(上游 d26cf7b) */
+.premium-probe-globe-stage svg.is-dragging .premium-probe-orbit-labels circle {
+  /* 拖动时去掉滤镜:每帧给十几个光点算 drop-shadow 会明显掉帧(上游 d26cf7b)。连线上的光点拖动时不画 */
   filter: none;
 }
 
@@ -103,17 +106,9 @@
 }
 
 .premium-probe-node-connections path {
-  fill: none;
   stroke: rgba(236, 194, 96, 0.7);
   stroke-width: 1.15;
   stroke-dasharray: 3 7;
-  vector-effect: non-scaling-stroke;
-  animation: premium-probe-connection-flow 2.4s linear infinite;
-}
-
-.premium-probe-node-connections g:nth-child(even) path {
-  animation-direction: reverse;
-  animation-duration: 3.2s;
 }
 
 .premium-probe-node-connections circle {
@@ -193,18 +188,6 @@
   line-height: 1;
 }
 
-@keyframes premium-probe-orbit {
-  to {
-    stroke-dashoffset: -120;
-  }
-}
-
-@keyframes premium-probe-connection-flow {
-  to {
-    stroke-dashoffset: -40;
-  }
-}
-
 /* Premium keeps its black-gold/platinum palette; other themes use their own tokens. */
 :root.theme-premium.platinum .premium-probe-ocean-start { stop-color: #fffaf0; }
 :root.theme-premium.platinum .premium-probe-ocean-middle { stop-color: #f0e5ce; }
@@ -268,9 +251,3 @@
 .emerald-globe-wrap .shared-region-globe > span { display: none; }
 .emerald-globe-wrap .shared-region-globe { grid-template-rows: minmax(0, 1fr); padding: 0; }
 .emerald-globe-wrap .shared-region-globe svg { width: 100%; height: 100%; max-height: 100%; }
-
-@media (prefers-reduced-motion: reduce) {
-  .premium-probe-orbits ellipse,
-  .premium-probe-node-connections path { animation: none; }
-  .premium-probe-node-connections circle { display: none; }
-}
